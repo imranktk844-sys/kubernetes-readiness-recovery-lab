@@ -15,5 +15,17 @@ A marker file stands in for availability of a dependency. Each non-root Python s
 ## Reproduction
 Run python -m unittest -v. For cluster run prerequisites and dedicated kind context, see README.
 
-## Pending
-No local Docker, kubectl or kind executable was available. Initial CI run 51587712997 passed 11 host tests per Python version, created kind, built and loaded the image and applied the manifests. The drill failed on a transient EndpointSlice with null endpoints. The parser now handles null and a new regression test passed locally. A successful complete integration drill has not yet been verified. No physical/production infrastructure or external cloud deployment was used. Do not treat readiness target eligibility as proof of real network traffic. Finish integration testing before any public release.
+## Verified cluster result
+
+CI [run 51588068879](https://github.com/imranktk844-sys/kubernetes-readiness-recovery-lab/actions/runs/51588068879) at tested code commit `3c054d8804588be749acd9af2ffc5b76363fa1e9` passed all three jobs. Python 3.10 and 3.12 each passed 12/12 host tests.
+
+| Phase | Ready EndpointSlice targets | Target liveness | Target readiness | Restart counts |
+| --- | ---: | ---: | ---: | --- |
+| baseline | 2 | 200 | 200 | 0, 0 |
+| dependency marker removed | 1 | 200 | 503 | 0, 0 |
+| marker restored | 2 | 200 | 200 | 0, 0 |
+
+The kind job log independently confirms both Pod UIDs and container IDs were unchanged across all three phases. The initial CI exposed a transient null EndpointSlice during cluster startup; a regression test and parser fix resolved it. This was a disposable GitHub Actions kind cluster, not a production deployment; eligibility in EndpointSlices is not an end-to-end traffic test.
+
+## Limitations
+No production or externally hosted application was deployed. No local Docker/kubectl/kind was available; cluster execution verified in CI. Public release remains gated by repository privacy review.

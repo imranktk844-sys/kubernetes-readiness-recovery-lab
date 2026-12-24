@@ -19,7 +19,7 @@ python -m unittest -v
 
 12 tests passed in the current development environment, including real local HTTP responses, independent service instances, stale endpoint data, replacement/restart detection and lab namespace guard. Manifest YAML and selector/probe consistency were checked locally with PyYAML. No cluster was available locally.
 
-## Local Kubernetes drill (requires Docker, kind and kubectl; **not yet run**)
+## Local Kubernetes drill (requires Docker, kind and kubectl; **verified on kind in CI**)
 
 Use a new disposable cluster named readiness-lab; do not use production or an existing shared cluster. See [kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/) before installing anything.
 
@@ -31,7 +31,7 @@ kubectl --context kind-readiness-lab apply -f lab.yaml
 python drill.py
 ```
 
-Expected result: two ready EndpointSlice targets at baseline; exactly one while the specified replica's /readyz returns 503 and /healthz still returns 200; two again after recovery, with identical Pod UIDs, container IDs and restart counts. This is an assertion to be verified, not recorded cluster output. Inspect with:
+Expected result: two ready EndpointSlice targets at baseline; exactly one while the specified replica's /readyz returns 503 and /healthz still returns 200; two again after recovery, with identical Pod UIDs, container IDs and restart counts. This behavior is verified in the CI result below. Inspect with:
 
 ```sh
 kubectl --context kind-readiness-lab -n readiness-lab get pods
@@ -40,8 +40,16 @@ kubectl --context kind-readiness-lab -n readiness-lab get endpointslices -o wide
 
 Only after finishing, delete your disposable lab cluster: `kind delete cluster --name readiness-lab`.
 
-## Pending verification
+## Verified cluster result
 
-Initial CI run [51587712997](https://github.com/imranktk844-sys/kubernetes-readiness-recovery-lab/actions/runs/51587712997) passed 11 tests in each host matrix job and successfully created a kind cluster, built the image, and applied the manifests. The integration drill failed because an initially empty EndpointSlice reported null endpoints. The parser now treats that transient state as empty and includes a regression test (12 host tests). A new integration verification is pending. The local development environment did not have Docker, kind or kubectl. Host tests are not a substitute for a successful kind run, and endpoint readiness is not an end-to-end network/load test.
+CI [run 51588068879](https://github.com/imranktk844-sys/kubernetes-readiness-recovery-lab/actions/runs/51588068879) at tested code commit `3c054d8804588be749acd9af2ffc5b76363fa1e9` passed all three jobs. Python 3.10 and 3.12 each passed 12/12 host tests.
+
+| Phase | Ready EndpointSlice targets | Target liveness | Target readiness | Restart counts |
+| --- | ---: | ---: | ---: | --- |
+| baseline | 2 | 200 | 200 | 0, 0 |
+| dependency marker removed | 1 | 200 | 503 | 0, 0 |
+| marker restored | 2 | 200 | 200 | 0, 0 |
+
+The kind job log independently confirms both Pod UIDs and container IDs were unchanged across all three phases. The initial CI exposed a transient null EndpointSlice during cluster startup; a regression test and parser fix resolved it. This was a disposable GitHub Actions kind cluster, not a production deployment; eligibility in EndpointSlices is not an end-to-end traffic test.
 
 Reference: [Kubernetes liveness, readiness and startup probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/).
