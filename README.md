@@ -17,7 +17,7 @@ With Python 3.10+:
 python -m unittest -v
 ```
 
-11 tests passed in the current development environment, including real local HTTP responses, independent service instances, stale endpoint data, replacement/restart detection and lab namespace guard. Manifest YAML and selector/probe consistency were checked locally with PyYAML. No cluster was available locally.
+12 tests passed in the current development environment, including real local HTTP responses, independent service instances, stale endpoint data, replacement/restart detection and lab namespace guard. Manifest YAML and selector/probe consistency were checked locally with PyYAML. No cluster was available locally.
 
 ## Local Kubernetes drill (requires Docker, kind and kubectl; **not yet run**)
 
@@ -42,6 +42,6 @@ Only after finishing, delete your disposable lab cluster: `kind delete cluster -
 
 ## Pending verification
 
-CI workflow contains two host matrix jobs and a kind integration job. These have not run yet. The local development environment did not have Docker, kind or kubectl. Host tests are not a substitute for a successful kind run, and endpoint readiness is not an end-to-end network/load test.
+Initial CI run [51587712997](https://github.com/imranktk844-sys/kubernetes-readiness-recovery-lab/actions/runs/51587712997) passed 11 tests in each host matrix job and successfully created a kind cluster, built the image, and applied the manifests. The integration drill failed because an initially empty EndpointSlice reported null endpoints. The parser now treats that transient state as empty and includes a regression test (12 host tests). A new integration verification is pending. The local development environment did not have Docker, kind or kubectl. Host tests are not a substitute for a successful kind run, and endpoint readiness is not an end-to-end network/load test.
 
 Reference: [Kubernetes liveness, readiness and startup probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/).

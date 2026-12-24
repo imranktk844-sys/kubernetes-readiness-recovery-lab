@@ -27,7 +27,7 @@ def pod_states(doc):
         meta, status = pod["metadata"], pod["status"]
         if meta.get("deletionTimestamp"):
             continue
-        cs = [c for c in status.get("containerStatuses", []) if c["name"] == "app"]
+        cs = [c for c in (status.get("containerStatuses") or []) if c["name"] == "app"]
         if len(cs) != 1 or not cs[0].get("containerID"):
             continue
         c = cs[0]
@@ -35,14 +35,14 @@ def pod_states(doc):
             "uid": meta["uid"], "container_id": c["containerID"],
             "restarts": c["restartCount"],
             "ready": any(x["type"] == "Ready" and x["status"] == "True"
-                         for x in status.get("conditions", [])),
+                         for x in (status.get("conditions") or [])),
         }
     return result
 
 def endpoint_names(doc):
     ready = set()
     for slice_ in doc["items"]:
-        for ep in slice_.get("endpoints", []):
+        for ep in (slice_.get("endpoints") or []):
             ref, condition = ep.get("targetRef", {}), ep.get("conditions", {})
             if (ref.get("kind") == "Pod" and ref.get("namespace", NAMESPACE) == NAMESPACE
                     and condition.get("ready") is True and not condition.get("terminating", False)):

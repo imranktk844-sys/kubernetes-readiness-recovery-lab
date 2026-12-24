@@ -93,6 +93,8 @@ class SnapshotTests(unittest.TestCase):
         doc={"items":[{"endpoints":[ep("a",True),ep("b",False),ep("c",True,True),
                                   ep("d",True,False,"another")]}]}
         self.assertEqual(drill.endpoint_names(doc),{"a"})
+    def test_initial_empty_slice(self):
+        self.assertEqual(drill.endpoint_names({"items":[{"endpoints":None}]}),set())
     def test_unlabeled_namespace_refused(self):
         with patch("drill.kubectl", return_value='{"metadata":{"labels":{}}}') as mock:
             with self.assertRaises(RuntimeError):
