@@ -1,0 +1,30 @@
+name: Readiness recovery lab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest -v
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: readiness-lab
+      - run: docker build -t readiness-recovery-lab:local .
+      - run: kind load docker-image --name readiness-lab readiness-recovery-lab:local
+      - run: kubectl --context kind-readiness-lab apply -f lab.yaml
+      - run: python3 drill.py
+      - if: always()
+        run: kubectl --context kind-readiness-lab -n readiness-lab get pods,endpointslices

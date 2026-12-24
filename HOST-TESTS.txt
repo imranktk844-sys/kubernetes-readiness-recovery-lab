@@ -1,0 +1,16 @@
+test_distinct_pipelines (test_lab.HostTests.test_distinct_pipelines) ... ok
+test_parallel_pods_are_independent (test_lab.HostTests.test_parallel_pods_are_independent) ... ok
+test_unknown_path (test_lab.HostTests.test_unknown_path) ... ok
+test_baseline (test_lab.SnapshotTests.test_baseline) ... ok
+test_drop_and_recovery (test_lab.SnapshotTests.test_drop_and_recovery) ... ok
+test_endpoint_conditions (test_lab.SnapshotTests.test_endpoint_conditions) ... ok
+test_extra_pod_rejected (test_lab.SnapshotTests.test_extra_pod_rejected) ... ok
+test_identity_change (test_lab.SnapshotTests.test_identity_change) ... ok
+test_restart_detected (test_lab.SnapshotTests.test_restart_detected) ... ok
+test_stale_slice (test_lab.SnapshotTests.test_stale_slice) ... ok
+test_unlabeled_namespace_refused (test_lab.SnapshotTests.test_unlabeled_namespace_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.035s
+
+OK
