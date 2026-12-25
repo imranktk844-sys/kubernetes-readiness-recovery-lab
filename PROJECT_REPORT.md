@@ -28,4 +28,4 @@ CI [run 51588068879](https://github.com/imranktk844-sys/kubernetes-readiness-rec
 The kind job log independently confirms both Pod UIDs and container IDs were unchanged across all three phases. The initial CI exposed a transient null EndpointSlice during cluster startup; a regression test and parser fix resolved it. This was a disposable GitHub Actions kind cluster, not a production deployment; eligibility in EndpointSlices is not an end-to-end traffic test.
 
 ## Limitations
-No production or externally hosted application was deployed. No local Docker/kubectl/kind was available; cluster execution verified in CI. Public release remains gated by repository privacy review.
+No production or externally hosted application was deployed. No local Docker/kubectl/kind was available; cluster execution verified in CI. The standalone lab repository is public as of 25 Dec 2026; the reported cluster results remain those of the verified disposable CI lab.
